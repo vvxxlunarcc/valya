@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>С наступающим, Валя! 🎄</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Lobster&family=Montserrat:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    min-height: 100vh;
+    font-family: 'Montserrat', sans-serif;
+    color: #fff;
+    text-align: center;
+    background: radial-gradient(ellipse at top, #1d3b6e 0%, #0b1737 45%, #040818 100%) fixed;
+    overflow-x: hidden;
+  }
+  canvas { position: fixed; inset: 0; pointer-events: none; }
+  #fireworks { z-index: 1; }
+  #snow { z-index: 5; }
+
+  /* Гирлянды */
+  .garland { position: relative; z-index: 3; display: flex; justify-content: space-around; height: 60px; }
+  .bulb-wrap { position: relative; flex: 1; }
+  .bulb-wrap::before { /* провод */
+    content: ''; position: absolute; top: -14px; left: -2px; right: -2px; height: 30px;
+    border-bottom: 2px solid #2f6b45; border-radius: 0 0 50% 50%;
+  }
+  .bulb {
+    position: absolute; top: 20px; left: 50%; width: 13px; height: 20px; margin-left: -6px;
+    border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+    background: var(--c);
+    animation: blink 1.6s infinite alternate;
+  }
+  .bulb::before { content: ''; position: absolute; top: -5px; left: 3px; width: 7px; height: 6px; background: #555; border-radius: 2px; }
+  @keyframes blink {
+    0%   { opacity: .35; box-shadow: 0 0 4px var(--c); }
+    100% { opacity: 1;   box-shadow: 0 0 14px 4px var(--c), 0 0 32px 8px var(--c); }
+  }
+
+  main { position: relative; z-index: 2; max-width: 900px; margin: 0 auto; padding: 20px 16px 60px; }
+
+  h1 {
+    font-family: 'Lobster', cursive; font-weight: 400;
+    font-size: clamp(2.8rem, 10vw, 6rem); line-height: 1.15; margin: 10px 0;
+    background: linear-gradient(90deg, #ffd76a, #fff6d5, #ffb347, #ffd76a);
+    background-size: 300% 100%;
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 0 18px rgba(255, 190, 70, .55));
+    animation: shine 5s linear infinite;
+  }
+  h1 span { display: block; }
+  @keyframes shine { to { background-position: 300% 0; } }
+  .sub { font-size: clamp(1rem, 3.5vw, 1.35rem); color: #cfe3ff; }
+
+  /* Ёлка */
+  .tree { display: block; width: min(300px, 75vw); margin: 20px auto; filter: drop-shadow(0 0 22px rgba(80, 255, 150, .25)); }
+  .light { animation: twinkle 1.2s infinite alternate; }
+  .light:nth-of-type(3n)   { animation-delay: .4s; }
+  .light:nth-of-type(3n+1) { animation-delay: .8s; }
+  @keyframes twinkle { from { opacity: .25; } to { opacity: 1; } }
+  .star { transform-origin: 150px 36px; animation: pulse 1.5s ease-in-out infinite alternate; }
+  @keyframes pulse { to { transform: scale(1.2); filter: drop-shadow(0 0 12px #ffe066); } }
+
+  .card {
+    background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 215, 106, .45);
+    border-radius: 22px; padding: 26px 20px; margin: 24px auto; max-width: 650px;
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    box-shadow: 0 10px 40px rgba(0, 0, 0, .35);
+  }
+  .card h2 { font-family: 'Lobster', cursive; font-weight: 400; font-size: 2rem; color: #ffd76a; margin-bottom: 14px; }
+  .card p { line-height: 1.7; margin-bottom: 12px; }
+
+  .wishes { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; }
+  .wish { background: linear-gradient(160deg, #a3162f, #5c0b1c); border: 1px solid #ffd76a; border-radius: 18px; padding: 20px 12px; transition: transform .25s; }
+  .wish:hover { transform: translateY(-6px) rotate(-1deg); }
+  .wish b { display: block; font-size: 1.2rem; margin: 8px 0 6px; color: #ffe49a; }
+  .wish i { font-style: normal; font-size: 2.8rem; }
+  .wish small { font-size: .9rem; line-height: 1.5; display: block; }
+
+  .timer { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+  .timer div { min-width: 70px; background: rgba(0, 0, 0, .35); border-radius: 12px; padding: 10px; }
+  .timer b { display: block; font-size: 1.8rem; color: #ffd76a; }
+  .timer small { font-size: .75rem; }
+
+  button {
+    font: 600 1rem 'Montserrat', sans-serif; color: #3b1d00; cursor: pointer;
+    background: linear-gradient(180deg, #ffe59a, #ffb52e); border: 0; border-radius: 40px;
+    padding: 14px 26px; margin: 8px; box-shadow: 0 0 20px rgba(255, 190, 60, .6); transition: transform .2s;
+  }
+  button:hover { transform: scale(1.07); }
+  #prediction { min-height: 3.4em; margin-top: 10px; font-size: 1.15rem; color: #ffe49a; }
+
+  @media (prefers-reduced-motion: reduce) { .bulb, .light, .star, h1 { animation: none; } }
+</style>
+</head>
+<body>
+
+<canvas id="fireworks"></canvas>
+<canvas id="snow"></canvas>
+
+<div class="garland"></div>
+
+<main>
+  <h1 id="title"><span>С наступающим,</span><span>Валя!</span></h1>
+  <p class="sub">✨ С Новым 2027 годом и Рождеством! ✨</p>
+
+  <svg class="tree" viewBox="0 0 300 370" aria-label="Новогодняя ёлка">
+    <rect x="132" y="300" width="36" height="45" rx="4" fill="#6b3f22"/>
+    <polygon points="150,150 280,310 20,310" fill="#0f6b3a"/>
+    <polygon points="150,95 255,235 45,235" fill="#148048"/>
+    <polygon points="150,40 225,160 75,160" fill="#1a9656"/>
+    <path d="M105 130 Q150 160 198 122 M75 205 Q150 245 220 190 M50 285 Q160 325 250 270" stroke="#ffd76a" stroke-width="3" fill="none"/>
+    <g>
+      <circle class="light" cx="150" cy="85" r="7" fill="#ff4d4d"/>
+      <circle class="light" cx="125" cy="130" r="7" fill="#4dc3ff"/>
+      <circle class="light" cx="175" cy="143" r="7" fill="#ffe14d"/>
+      <circle class="light" cx="140" cy="185" r="8" fill="#ff6ad5"/>
+      <circle class="light" cx="195" cy="205" r="8" fill="#ff4d4d"/>
+      <circle class="light" cx="95" cy="215" r="8" fill="#ffe14d"/>
+      <circle class="light" cx="155" cy="238" r="8" fill="#4dc3ff"/>
+      <circle class="light" cx="80" cy="280" r="9" fill="#ff4d4d"/>
+      <circle class="light" cx="135" cy="290" r="9" fill="#ffe14d"/>
+      <circle class="light" cx="195" cy="275" r="9" fill="#ff6ad5"/>
+      <circle class="light" cx="235" cy="295" r="9" fill="#4dc3ff"/>
+    </g>
+    <polygon class="star" points="150,12 157,29 175,30 161,42 166,60 150,50 134,60 139,42 125,30 143,29" fill="#ffe066"/>
+    <g font-size="38" text-anchor="middle">
+      <text x="65" y="350">🎁</text><text x="215" y="352">🎁</text><text x="262" y="345">⛄</text>
+    </g>
+  </svg>
+
+  <section class="card">
+    <h2>Дорогая Валя!</h2>
+    <p>От всей души поздравляю тебя с наступающим Новым годом и Рождеством!</p>
+    <p>Пусть новый год принесёт много радости, тёплых встреч и приятных сюрпризов. Пусть дома всегда будет уютно, рядом будут близкие люди, а все мечты начнут сбываться! 🥂</p>
+  </section>
+
+  <section class="wishes">
+    <div class="wish"><i>💰</i><b>Много денег</b><small>Чтобы кошелёк не закрывался, а доходы только росли!</small></div>
+    <div class="wish"><i>😊</i><b>Счастья</b><small>Чтобы каждый день дарил повод улыбнуться!</small></div>
+    <div class="wish"><i>💪</i><b>Здоровья</b><small>Крепкого и отличного, на долгие годы!</small></div>
+  </section>
+
+  <section class="card">
+    <h2 id="timerTitle">До Нового года осталось</h2>
+    <div class="timer" id="timer">
+      <div><b id="d">0</b><small>дней</small></div>
+      <div><b id="h">0</b><small>часов</small></div>
+      <div><b id="m">0</b><small>минут</small></div>
+      <div><b id="s">0</b><small>секунд</small></div>
+    </div>
+  </section>
+
+  <button id="gift">🎁 Открыть подарок</button>
+  <button id="music">🔔 Включить музыку</button>
+  <p id="prediction" aria-live="polite"></p>
+</main>
+
+<script>
+// ===== Гирлянда =====
+const garland = document.querySelector('.garland');
+const colors = ['#ff3b3b', '#ffd93b', '#3bff72', '#3bc8ff', '#ff5bd1'];
+function buildGarland() {
+  garland.innerHTML = '';
+  const count = Math.floor(innerWidth / 45);
+  for (let i = 0; i < count; i++) {
+    const w = document.createElement('div');
+    w.className = 'bulb-wrap';
+    w.innerHTML = `<span class="bulb" style="--c:${colors[i % colors.length]};animation-delay:${(i % 5) * 0.3}s"></span>`;
+    garland.appendChild(w);
+  }
+}
+
+// ===== Холсты =====
+const snowC = document.getElementById('snow'), sx = snowC.getContext('2d');
+const fireC = document.getElementById('fireworks'), fx = fireC.getContext('2d');
+let W, H, flakes = [], sparks = [], rockets = [], lastWidth = 0;
+
+function resize() {
+  W = innerWidth; H = innerHeight;
+  snowC.width = fireC.width = W;
+  snowC.height = fireC.height = H;
+  if (W !== lastWidth) {   // на телефоне высота меняется при прокрутке
+    lastWidth = W;
+    buildGarland();
+    flakes = Array.from({ length: Math.min(180, W / 6) }, () => ({
+      x: Math.random() * W, y: Math.random() * H,
+      r: Math.random() * 3 + 1, v: Math.random() + 0.4, p: Math.random() * 6
+    }));
+  }
+}
+addEventListener('resize', resize);
+resize();
+
+// ===== Салют =====
+function launch(x = W * (0.1 + Math.random() * 0.8)) {
+  rockets.push({ x, y: H, target: H * (0.1 + Math.random() * 0.4), hue: Math.random() * 360 });
+}
+function explode(x, y, hue) {
+  for (let i = 0; i < 70; i++) {
+    const a = Math.random() * Math.PI * 2, v = Math.random() * 4.5 + 0.5;
+    sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, hue: hue + Math.random() * 30 });
+  }
+}
+setInterval(() => { if (!document.hidden) launch(); }, 1300);
+addEventListener('click', e => {
+  if (!e.target.closest('button')) explode(e.clientX, e.clientY, Math.random() * 360);
+});
+
+// ===== Анимация =====
+function animate(t) {
+  // салют с затухающим следом
+  fx.globalCompositeOperation = 'destination-out';
+  fx.fillStyle = 'rgba(0,0,0,.2)';
+  fx.fillRect(0, 0, W, H);
+  fx.globalCompositeOperation = 'lighter';
+
+  rockets = rockets.filter(r => {
+    r.y -= 8;
+    fx.fillStyle = `hsl(${r.hue},100%,75%)`;
+    fx.fillRect(r.x, r.y, 3, 8);
+    if (r.y <= r.target) { explode(r.x, r.y, r.hue); return false; }
+    return true;
+  });
+  sparks = sparks.filter(p => {
+    p.x += p.vx; p.y += p.vy; p.vy += 0.05; p.vx *= 0.98; p.life -= 0.014;
+    if (p.life <= 0) return false;
+    fx.fillStyle = `hsla(${p.hue},100%,65%,${p.life})`;
+    fx.beginPath(); fx.arc(p.x, p.y, 2.2, 0, 7); fx.fill();
+    return true;
+  });
+
+  // снег
+  sx.clearRect(0, 0, W, H);
+  sx.fillStyle = 'rgba(255,255,255,.8)';
+  flakes.forEach(f => {
+    f.y += f.v;
+    f.x += Math.sin(t / 1000 + f.p) * 0.5;
+    if (f.y > H + 5) { f.y = -5; f.x = Math.random() * W; }
+    sx.beginPath(); sx.arc(f.x, f.y, f.r, 0, 7); sx.fill();
+  });
+  requestAnimationFrame(animate);
+}
+requestAnimationFrame(animate);
+
+// ===== Таймер до 1 января 2027 =====
+const newYear = new Date(2027, 0, 1);
+function tick() {
+  const left = newYear - new Date();
+  if (left <= 0) {
+    document.getElementById('title').innerHTML = '<span>С Новым годом,</span><span>Валя!</span>';
+    document.getElementById('timerTitle').textContent = '🎉 2027 год наступил! Ура! 🎉';
+    document.getElementById('timer').style.display = 'none';
+    return;
+  }
+  const s = Math.floor(left / 1000);
+  document.getElementById('d').textContent = Math.floor(s / 86400);
+  document.getElementById('h').textContent = Math.floor(s / 3600) % 24;
+  document.getElementById('m').textContent = Math.floor(s / 60) % 60;
+  document.getElementById('s').textContent = s % 60;
+}
+tick();
+setInterval(tick, 1000);
+
+// ===== Подарок =====
+const gifts = [
+  '💸 В новом году тебя ждёт крупная прибыль!',
+  '✈️ Впереди яркое путешествие!',
+  '🍀 Удача будет ходить за тобой по пятам!',
+  '❤️ Дом наполнится теплом и любовью!',
+  '🚀 Все твои планы взлетят, как салют!',
+  '💪 Здоровья и энергии хватит на всё!'
+];
+let last = -1;
+document.getElementById('gift').onclick = () => {
+  let i;
+  do { i = Math.floor(Math.random() * gifts.length); } while (i === last);
+  last = i;
+  document.getElementById('prediction').textContent = gifts[i];
+  for (let k = 0; k < 6; k++) setTimeout(launch, k * 180);
+};
+
+// ===== Музыка: «Jingle Bells», звук создаётся прямо в браузере =====
+const N = { C: 523.25, D: 587.33, E: 659.25, F: 698.46, G: 783.99 };
+const song = 'E1 E1 E2 E1 E1 E2 E1 G1 C1.5 D.5 E4 F1 F1 F1.5 F.5 F1 E1 E1 E.5 E.5 E1 D1 D1 E1 D2 G2 E1 E1 E2 E1 E1 E2 E1 G1 C1.5 D.5 E4 F1 F1 F1.5 F.5 F1 E1 E1 E.5 E.5 G1 G1 F1 D1 C4'
+  .split(' ').map(n => [N[n[0]], parseFloat(n.slice(1))]);
+let audio = null, loop;
+function play() {
+  let t = audio.currentTime + 0.1;
+  const beat = 0.27;
+  song.forEach(([freq, len]) => {
+    const o = audio.createOscillator(), g = audio.createGain();
+    o.type = 'triangle'; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.15, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + len * beat);
+    o.connect(g).connect(audio.destination);
+    o.start(t); o.stop(t + len * beat);
+    t += len * beat;
+  });
+  loop = setTimeout(play, (t - audio.currentTime + 1) * 1000);
+}
+document.getElementById('music').onclick = function () {
+  if (audio) {
+    clearTimeout(loop); audio.close(); audio = null;
+    this.textContent = '🔔 Включить музыку';
+  } else {
+    audio = new (window.AudioContext || window.webkitAudioContext)();
+    play();
+    this.textContent = '🔇 Выключить музыку';
+  }
+};
+</script>
+</body>
+</html>
